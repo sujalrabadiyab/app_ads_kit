@@ -292,3 +292,21 @@ itself. Do not send it again, or your revenue counts twice.
   ad unit.
 - An app for children: call `MobileAds.instance.updateRequestConfiguration` with
   the child settings before `Ads.init`.
+
+---
+
+## Example App
+
+Check out the [example app](example/main.dart) for a complete working showcase of all ad types.
+
+---
+
+## Authors & Contributors
+
+* **Sujal Rabadiya** (Author)
+
+---
+
+## License
+
+This package is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

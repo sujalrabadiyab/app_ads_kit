@@ -1,3 +1,7 @@
+## 1.0.1
+
+- README: example app, author and license.
+
 ## 1.0.0
 
 First public version.

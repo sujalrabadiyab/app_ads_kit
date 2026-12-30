@@ -1,6 +1,6 @@
 name: app_ads_kit
 description: AdMob ads with very little code. Each ad is one line, its id comes from one JSON (Firebase Remote Config). Consent, premium, test ads and app open ads are built in.
-version: 1.0.0
+version: 1.0.1
 homepage: https://github.com/sujalrabadiyab/app_ads_kit
 repository: https://github.com/sujalrabadiyab/app_ads_kit
 
