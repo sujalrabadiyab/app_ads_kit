@@ -129,8 +129,12 @@ class AppOpenPlace extends FullScreenPlace {
   ///
   /// Google does not want an app open ad on top of another ad. So none shows
   /// while a native ad or a banner is on the screen, unless [overAds] is true.
-  void showOnReturn({bool overAds = false}) =>
-      engine.showOnReturn(this, overAds);
+  ///
+  /// The ad is loaded ahead and appears at once. With [loader] it is only
+  /// requested when the user is back: no ad is loaded for nothing, but the user
+  /// waits behind the loader of `onLoading`, [waitSec] at most.
+  void showOnReturn({bool overAds = false, bool loader = false}) =>
+      engine.showOnReturn(this, overAds, loader);
 }
 
 /// A rewarded ad, or a rewarded interstitial with `interstitial: true`. Both

@@ -491,7 +491,13 @@ class AdsEngine {
     } else {
       _busy = Completer();
       _asked = places.first;
-      final place = await _firstReady(places, quiet);
+      var place = await _firstReady(places, quiet);
+      if (place != null && _returning && _left) {
+        _log(place, 'not shown, the user has left again');
+        slot(place).count--; // it waits for the next return
+        place = null;
+      }
+      _returning = false;
       final ad = place == null ? null : slot(place).ad;
       if (ad is FullScreenAd) {
         shown = await _present(place!, ad, wait, onShown, onReward);
@@ -562,7 +568,7 @@ class AdsEngine {
       _free();
       showing.value = false;
       if (!goOn.isCompleted) goOn.complete(shown);
-      if (place == _resume) load(place); // for the next return
+      if (place == _resume && !_loadsLate) load(place); // for the next return
     }
 
     void onEvent(AdEvent event) {
@@ -605,6 +611,13 @@ class AdsEngine {
 
   AppOpenPlace? _resume;
   bool _overAds = false;
+  bool _loader = false;
+
+  /// The loader is open for a user who came back.
+  bool _returning = false;
+
+  /// Without a loader the ad would jump in front of a user who is busy.
+  bool get _loadsLate => _loader && onLoading != null;
   StreamSubscription<bool>? _appState;
 
   /// The user is out of the app. [_sentAway]: by something the app did.
@@ -615,10 +628,15 @@ class AdsEngine {
   int _holds = 0;
   DateTime? _quietUntil;
 
-  void showOnReturn(AppOpenPlace place, bool overAds) {
+  void showOnReturn(AppOpenPlace place, bool overAds, bool loader) {
     _resume = place;
     _overAds = overAds;
+    _loader = loader;
     _appState ??= adapter.appState.listen(_onAppState, onError: (_) {});
+    if (_loadsLate) return;
+    if (loader && values != null) {
+      _log(place, 'loaded ahead, Ads.init has no onLoading for the loader');
+    }
     load(place);
   }
 
@@ -630,9 +648,10 @@ class AdsEngine {
       _exits++;
       // Decided now: a camera can end before or after the app is back.
       final quiet = _quietUntil;
-      _sentAway =
-          busy || _holds > 0 || (quiet != null && now().isBefore(quiet));
-      if (!busy) load(place); // when there is none yet
+      _sentAway = busy && !_returning ||
+          _holds > 0 ||
+          (quiet != null && now().isBefore(quiet));
+      if (!busy && !_loadsLate) load(place); // when there is none yet
       return;
     }
     final why = busy || _holds > 0 || _sentAway
@@ -641,14 +660,16 @@ class AdsEngine {
             ? 'skipAppOpen'
             : !_overAds && _slots.values.any(_isInSight)
                 ? 'another ad is on the screen'
-                : !place.isReady
+                : !_loadsLate && !place.isReady
                     ? 'not loaded yet'
                     : null;
+    if (_returning) return; // the loader is still open
     if (why == null) {
-      show([place]);
+      _returning = _loadsLate;
+      show([place]).whenComplete(() => _returning = false);
     } else {
       _log(place, 'not shown, $why');
-      load(place); // for the next return
+      if (!_loadsLate) load(place); // for the next return
     }
   }
 

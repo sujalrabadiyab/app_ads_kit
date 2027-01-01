@@ -282,6 +282,11 @@ itself. Do not send it again, or your revenue counts twice.
 - An app open ad should not cover another ad. So `showOnReturn()` shows none
   while a native ad or a banner is on the screen. `showOnReturn(overAds: true)`
   shows it on every return.
+- The app open ad for a return is loaded ahead, so it appears at once, but the
+  last one of a session stays unused. `showOnReturn(loader: true)` requests it
+  only when the user is back. They then wait behind your `onLoading` loader,
+  `waitSec` at most, so the loader has to cover the screen. Without `onLoading`
+  the ad is loaded ahead as usual.
 - App open ads are for opening the app and for coming back to it. Between two
   screens of the app, for example after the intro, use an interstitial.
 - Before a rewarded ad, say what the user gets and let them refuse.

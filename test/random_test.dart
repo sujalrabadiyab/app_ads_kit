@@ -82,7 +82,8 @@ void main() {
           Ads.closed.then((_) => waiting--);
         },
         () => Ads.external(() => Future<void>.delayed(upTo(3000))),
-        () => MyAds.comeBack.showOnReturn(overAds: random.nextBool()),
+        () => MyAds.comeBack.showOnReturn(
+            overAds: random.nextBool(), loader: random.nextBool()),
         () {
           kit.premium = !kit.premium;
           kit.premiumChanges.add(kit.premium);

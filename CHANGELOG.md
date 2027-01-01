@@ -1,3 +1,9 @@
+## 1.1.0
+
+- `showOnReturn(loader: true)`: the app open ad is requested when the user is
+  back, behind the loader of `onLoading`, instead of ahead. No ad is loaded for
+  nothing, but the user waits for it.
+
 ## 1.0.1
 
 - README: example app, author and license.
